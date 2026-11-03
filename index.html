@@ -302,7 +302,7 @@
         </div>
         <div class="hint" id="init-note">“Officer-initiated” covers proactive patrol, inspections and sweeps, plus jobs where a unit was already on scene (no travel). “911 / dispatched” are complaints a unit was sent to and drove to. Inferred from the records, which don't name who started each job.</div>
         <div class="legend" id="legend"></div>
-        <div class="hint">In “Live flow” mode, dots brighten as their call comes in and fade over the following 40 minutes, so you can watch the rhythm of a shift. Clicking an hour below filters the map to that hour. Looking for 311 requests? They now have <a href="https://joshgreenman1973.github.io/nyc-311-day/">their own explorer</a>.</div>
+        <div class="hint">In “Live flow” mode, dots brighten as their call comes in and fade over the following 40 minutes, so you can watch the calls arrive over a shift. Clicking an hour below filters the map to that hour. Looking for 311 requests? They now have <a href="https://joshgreenman1973.github.io/nyc-311-day/">their own explorer</a>.</div>
       </div>
     </div>
   </div>
@@ -312,7 +312,7 @@
   <div class="wrap">
     <div class="sec-h">The day as it happened</div>
     <h2 class="sec-t">Play the dispatch log</h2>
-    <p class="sec-d">The same day as a readable radio log: press play to stream every job in the order it came in — a text companion to the map's animation above, where the map shows <em>where</em> and this shows <em>what</em>, in sequence.</p>
+    <p class="sec-d">The same day as a readable radio log: press play to stream every job in the order it came in. It is a text companion to the map's animation above.</p>
     <div class="player">
       <div class="prow">
         <button class="playbtn" id="pplay" aria-label="Play the day">▶</button>
@@ -331,7 +331,7 @@
 
 <section>
   <div class="wrap">
-    <div class="sec-h">The rhythm of the day</div>
+    <div class="sec-h">Hour by hour</div>
     <h2 class="sec-t">When the calls came in</h2>
     <p class="sec-d">Jobs by hour of the day. Click any bar to pin the map to that hour.</p>
     <div class="hours" id="hours"></div>
@@ -381,7 +381,7 @@
 <section style="border-bottom:none">
   <div class="wrap">
     <div class="sec-h">Methodology</div>
-    <h2 class="sec-t">How this works — and its limits</h2>
+    <h2 class="sec-t">How this works, and its limits</h2>
     <div class="methodbox">
       <h3>Source &amp; method</h3>
       <ul>
@@ -393,7 +393,7 @@
       <ul>
         <li><b>“Response time”</b> measures job-created to first-unit-arrived, and is reported only for <b>dispatched calls</b> — jobs where a unit travelled to the scene (arrival logged more than 12 seconds after creation). It excludes the time a 911 caller spends on the line before a call-taker creates the job, so true door-to-door response is somewhat longer.</li>
         <li><b>Officer-initiated and already-on-scene runs</b> — visibility patrol, inspections, ShotSpotter, on-view enforcement — log arrival instantly and carry no real travel time. Counting them would collapse response times toward zero in heavily patrolled precincts, so they are set aside from the response medians (the NYPD's own response-time reporting does the same). They remain in every count and on the map.</li>
-        <li><b>Medians, not means.</b> A handful of low-priority jobs can sit in queue for hours and badly skew averages; medians are the honest central measure.</li>
+        <li><b>Medians, not means.</b> A handful of low-priority jobs can sit in queue for hours and badly skew averages; medians hold steady against that skew.</li>
         <li><b>No outcomes.</b> This dataset records each job's type, times, location and priority — but carries <b>no arrest or disposition</b>. It cannot tell you how a call was resolved, and there is no key to link it to the separate NYPD arrests data.</li>
         <li><b>Jobs, not incidents.</b> One incident can generate several jobs. “Families” are this tool's grouping of the raw call descriptions.</li>
         <li><b>Priority (“CIP” = Crime In Progress).</b> The NYPD's <span class="mono">CIP_JOBS</span> field flags whether a call is a crime in progress and how urgent: <b>Critical</b> and <b>Serious</b> are crimes in progress (the guns-and-knives calls); “Non-CIP,” shown here as <b>Routine</b>, means the call is not a crime in progress — medical assists, patrol, disputes and the rest.</li>
@@ -560,7 +560,7 @@ async function load(auto){
     if(!auto) document.getElementById('headline').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){
     const msg = e.name==='AbortError'
-      ? "NYC Open Data didn't respond within 15 seconds. This is almost always a network, VPN or firewall block on your side — not this page. Try a different network (like your phone's data)."
+      ? "NYC Open Data didn't respond within 15 seconds. This is almost always a network, VPN or firewall block on your side. Try a different network (like your phone's data)."
       : 'Could not reach NYC Open Data ('+e.message+'). Check your connection and try again.';
     setStatus('err',msg);
   }finally{

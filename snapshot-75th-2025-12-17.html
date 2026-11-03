@@ -216,7 +216,7 @@
         </div>
 
         <div class="legend" id="legend"></div>
-        <div class="hint">Tip — in “Live flow” mode, dots brighten as their call comes in and fade over the following 40 minutes, so you can watch the rhythm of a shift.</div>
+        <div class="hint">Tip — in “Live flow” mode, dots brighten as their call comes in and fade over the following 40 minutes, so you can watch the calls arrive over a shift.</div>
       </div>
     </div>
   </div>
@@ -225,7 +225,7 @@
 <!-- HOURLY -->
 <section>
   <div class="wrap">
-    <div class="sec-h">The rhythm of the day</div>
+    <div class="sec-h">Hour by hour</div>
     <h2 class="sec-t">When the calls came in</h2>
     <p class="sec-d">Jobs by hour of the day. The quiet stretch is 3–5 a.m.; volume jumps at the 9 a.m. shift change and holds through a long afternoon and evening plateau. Click any bar to pin the map to that hour.</p>
     <div class="hours" id="hours"></div>
@@ -238,7 +238,7 @@
   <div class="wrap">
     <div class="sec-h">What the calls were</div>
     <h2 class="sec-t">94 kinds of trouble, sorted into families</h2>
-    <p class="sec-d">The busiest part of a busy precinct is not violent crime. Proactive patrol checks and medical and mental-health assists outnumber every crime category. Emotionally disturbed person (EDP) calls alone outnumber every type of theft.</p>
+    <p class="sec-d">In this busy precinct, proactive patrol checks and medical and mental-health assists outnumber every crime category. Emotionally disturbed person (EDP) calls alone outnumber every type of theft.</p>
     <div class="chart" id="fams"></div>
   </div>
 </section>
@@ -299,20 +299,20 @@
 <section style="border-bottom:none">
   <div class="wrap">
     <div class="sec-h">Methodology</div>
-    <h2 class="sec-t">How this was built — and its limits</h2>
+    <h2 class="sec-t">How this was built, and its limits</h2>
     <div class="methodbox">
       <h3>Source &amp; scope</h3>
       <ul>
         <li><b>Data:</b> NYPD Calls for Service (Year-to-Date), NYC Open Data dataset <span class="mono">n2zq-pubd</span> — the police department's own computer-aided dispatch (CAD) log.</li>
         <li><b>Slice:</b> all 431 jobs where precinct = 75 and incident date = December 17, 2025. All 431 carried valid coordinates.</li>
-        <li><b>Why this day:</b> the most recent full month available is December 2025. December 17 is a midweek day clear of the holiday week, with a job count (431) right at the precinct's December daily average — chosen to be ordinary, not anomalous.</li>
+        <li><b>Why this day:</b> the most recent full month available is December 2025. December 17 is a midweek day clear of the holiday week, with a job count (431) right at the precinct's December daily average, chosen to be ordinary.</li>
         <li><b>Why the 75th:</b> the busiest residential precinct in the city, with the fullest mix of call types. The 14th (Midtown South) and 40th (Mott Haven) logged marginally more jobs in December but skew commercial.</li>
       </ul>
       <h3>Definitions &amp; caveats</h3>
       <ul>
         <li><b>“Response time”</b> measures job-created to first-unit-arrived. It excludes the time a 911 caller spends on the line before a call-taker creates the job, so true door-to-door response is somewhat longer.</li>
         <li><b>The 40% with no arrival time</b> are largely officer-initiated runs — visibility patrol, transit inspections, ShotSpotter activations — that self-clear without a separate arrival stamp. They are not failures to respond. Timing statistics use only the 260 jobs with an arrival time.</li>
-        <li><b>Medians, not means.</b> A handful of low-priority jobs sat in queue for hours and badly skew the averages; medians are the honest central measure.</li>
+        <li><b>Medians, not means.</b> A handful of low-priority jobs sat in queue for hours and badly skew the averages; medians hold steady against that skew.</li>
         <li><b>Jobs, not incidents or arrests.</b> One incident can generate several jobs, and this dataset carries no arrest or disposition outcome.</li>
         <li><b>Priority</b> uses the NYPD “CIP” field (Critical / Serious / Non-Critical / Non-CIP). “Families” are this project's grouping of 94 raw call descriptions, listed in full in the dataset.</li>
       </ul>
