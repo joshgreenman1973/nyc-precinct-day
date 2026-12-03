@@ -224,7 +224,7 @@
   <div class="wrap">
     <div class="kicker"><span class="dot"></span> Live from NYC Open Data</div>
     <h1 class="title">A day on the police radio</h1>
-    <p class="sub">Pick any of New York City's 78 police precincts and any day from January 2018 through the latest month the city has published. This pulls every 911 call and radio run the New York City Police Department (NYPD) dispatched there that day, straight from the city's own records, and rebuilds the map, the timeline and the response breakdown live.</p>
+    <p class="sub">Pick any of New York City's 78 police precincts and any day from Jan. 1, 2018, through <b id="thru">Sept. 30, 2026</b>, the latest date the city has published. This pulls every 911 call and radio run the New York City Police Department (NYPD) dispatched there that day, straight from the city's own records, and rebuilds the map, the timeline and the response breakdown live.</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
       <a href="https://joshgreenman1973.github.io/nyc-fire-medical-day/" style="font-size:13px;font-family:var(--mono);color:var(--accent);text-decoration:none;border:1px solid var(--line2);padding:7px 13px;border-radius:8px">🚑 Fire &amp; medical (FDNY) version →</a>
       <a href="https://joshgreenman1973.github.io/nyc-311-day/" style="font-size:13px;font-family:var(--mono);color:var(--accent);text-decoration:none;border:1px solid var(--line2);padding:7px 13px;border-radius:8px">☎️ 311 service-request version →</a>
@@ -246,7 +246,7 @@
       <button class="loadbtn" id="load">Load the day</button>
       <button class="randbtn" id="rand" title="Jump to a random precinct and day">🎲 Surprise me</button>
     </div>
-    <div class="cbnote" id="cbnote">Data available from Jan 1, 2018, through Sept. 30, 2026. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.</div>
+    <div class="cbnote" id="cbnote">Data available from Jan. 1, 2018, through Sept. 30, 2026. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.</div>
   </div>
 </div>
 
@@ -392,10 +392,10 @@
       <h3>Definitions &amp; caveats</h3>
       <ul>
         <li><b>“Response time”</b> measures job-created to first-unit-arrived, and is reported only for <b>dispatched calls</b> — jobs where a unit travelled to the scene (arrival logged more than 12 seconds after creation). It excludes the time a 911 caller spends on the line before a call-taker creates the job, so true door-to-door response is somewhat longer.</li>
-        <li><b>Officer-initiated and already-on-scene runs</b> — visibility patrol, inspections, ShotSpotter, on-view enforcement — log arrival instantly and carry no real travel time. Counting them would collapse response times toward zero in heavily patrolled precincts, so they are set aside from the response medians (the NYPD's own response-time reporting does the same). They remain in every count and on the map.</li>
-        <li><b>Medians, not means.</b> A handful of low-priority jobs can sit in queue for hours and badly skew averages; medians hold steady against that skew.</li>
-        <li><b>No outcomes.</b> This dataset records each job's type, times, location and priority — but carries <b>no arrest or disposition</b>. It cannot tell you how a call was resolved, and there is no key to link it to the separate NYPD arrests data.</li>
-        <li><b>Jobs, not incidents.</b> One incident can generate several jobs. “Families” are this tool's grouping of the raw call descriptions.</li>
+        <li><b>Officer-initiated and already-on-scene runs</b> — visibility patrol, inspections, ShotSpotter, on-view enforcement — log arrival instantly and record no travel time. Counting them would collapse response times toward zero in heavily patrolled precincts, so they are set aside from the response medians (the NYPD's own response-time reporting does the same). They remain in every count and on the map.</li>
+        <li><b>Medians.</b> A handful of low-priority jobs can sit in queue for hours, which drags averages far upward, so the page reports medians.</li>
+        <li><b>Outcomes.</b> This dataset records each job's type, times, location and priority. It has <b>no arrest or disposition</b> field. It cannot tell you how a call was resolved, and there is no key to link it to the separate NYPD arrests data.</li>
+        <li><b>Jobs.</b> Every count here is of jobs, and one incident can generate several. “Families” are this tool's grouping of the raw call descriptions.</li>
         <li><b>Priority (“CIP” = Crime In Progress).</b> The NYPD's <span class="mono">CIP_JOBS</span> field flags whether a call is a crime in progress and how urgent: <b>Critical</b> and <b>Serious</b> are crimes in progress (the guns-and-knives calls); “Non-CIP,” shown here as <b>Routine</b>, means the call is not a crime in progress — medical assists, patrol, disputes and the rest.</li>
       </ul>
       <button class="aibtn" id="aibtn">⚠ AI caution — read before sharing</button>
@@ -405,7 +405,7 @@
           <li><b>Verified:</b> every figure is computed in your browser directly from the raw NYC Open Data records returned for your selection — nothing is estimated or cached.</li>
           <li><b>Verified:</b> map points use the city's own coordinates; jobs without coordinates are counted in the totals but not plotted.</li>
           <li><b>Not independently verified:</b> the accuracy of the underlying police records themselves, including how each call was classified and timestamped by the NYPD.</li>
-          <li><b>Judgment calls:</b> the grouping of raw call descriptions into families is editorial. A single day is a snapshot, not a precinct's typical pattern.</li>
+          <li><b>Judgment calls:</b> the grouping of raw call descriptions into families is editorial. One day may not reflect the precinct's typical pattern.</li>
         </ul>
       </div>
     </div>
@@ -422,7 +422,7 @@
 
 <script>
 /* ---- diagnostics: surface any script error visibly; ?debug=1 shows a self-test panel ---- */
-const BUILD='16 · 2026-12-03';
+const BUILD='17 · 2026-12-03';
 let YTD_START='2026-01-01'; // first day the Year-to-Date file covers; refreshed on load
 window.addEventListener('error',function(ev){
   var s=document.getElementById('status');
@@ -435,7 +435,7 @@ window.addEventListener('DOMContentLoaded',function(){
     .then(function(j){var m=j&&j[0]&&j[0].m?j[0].m.slice(0,10):null;var di=document.getElementById('date');
       if(m)YTD_START=m.slice(0,4)+'-01-01';
       if(m&&m>di.max){di.max=m;var n=document.getElementById('cbnote');
-        if(n)n.textContent='Data available from Jan 1, 2018, through '+new Date(m+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.';}})
+        var L=new Date(m+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});if(n)n.textContent='Data available from Jan. 1, 2018, through '+L+'. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.';var t=document.getElementById('thru');if(t)t.textContent=L;}})
     .catch(function(){});
   if(/debug/.test(location.search)){
     var d=document.createElement('div');
