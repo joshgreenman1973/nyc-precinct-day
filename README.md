@@ -9,8 +9,8 @@ a response-time analysis, live in the browser.
 
 ## Data
 
-- **Source:** NYPD Calls for Service, NYC Open Data: Year-to-Date `n2zq-pubd` for 2025 on, Historic `d6zx-ckhd` for 2018–2024 (same fields). The police department's own computer-aided dispatch (CAD) log.
-- **Coverage:** January 1, 2018, through the latest published month (June 30, 2026, as of Sept. 23, 2026). The picker reads the Year-to-Date set's latest date on load.
+- **Source:** NYPD Calls for Service, NYC Open Data: Year-to-Date `n2zq-pubd` for 2026 on, Historic `d6zx-ckhd` for 2018–2025 (same fields). The police department's own computer-aided dispatch (CAD) log.
+- **Coverage:** January 1, 2018, through the latest published month (Sept. 30, 2026, as of Dec. 3, 2026). The picker reads the Year-to-Date set's latest date on load.
 - Queried live in the browser via the Socrata API for the precinct and date you choose. Nothing is cached or pre-baked.
 
 ## 311 overlay

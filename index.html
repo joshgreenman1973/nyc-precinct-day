@@ -241,12 +241,12 @@
       </div>
       <div class="field">
         <label for="date">Date</label>
-        <input type="date" id="date" min="2018-01-01" max="2026-06-30" value="2025-12-17">
+        <input type="date" id="date" min="2018-01-01" max="2026-09-30" value="2025-12-17">
       </div>
       <button class="loadbtn" id="load">Load the day</button>
       <button class="randbtn" id="rand" title="Jump to a random precinct and day">🎲 Surprise me</button>
     </div>
-    <div class="cbnote" id="cbnote">Data available from Jan 1, 2018, through June 30, 2026. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.</div>
+    <div class="cbnote" id="cbnote">Data available from Jan 1, 2018, through Sept. 30, 2026. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.</div>
   </div>
 </div>
 
@@ -385,8 +385,8 @@
     <div class="methodbox">
       <h3>Source &amp; method</h3>
       <ul>
-        <li><b>Data:</b> NYPD Calls for Service, NYC Open Data — the police department's own computer-aided dispatch (CAD) log. Days from 2025 on come from the Year-to-Date dataset <span class="mono">n2zq-pubd</span>; days from 2018 through 2024 come from the Historic dataset <span class="mono">d6zx-ckhd</span>, which has the same fields. Queried live in your browser for the precinct and date you choose.</li>
-        <li><b>Coverage:</b> January 1, 2018, through the latest month the city has published (June 30, 2026, as of September 2026; the date picker updates itself when newer months appear).</li>
+        <li><b>Data:</b> NYPD Calls for Service, NYC Open Data — the police department's own computer-aided dispatch (CAD) log. Days from 2026 on come from the Year-to-Date dataset <span class="mono">n2zq-pubd</span>; days from 2018 through 2025 come from the Historic dataset <span class="mono">d6zx-ckhd</span>, which has the same fields. Queried live in your browser for the precinct and date you choose.</li>
+        <li><b>Coverage:</b> January 1, 2018, through the latest month the city has published (Sept. 30, 2026, as of December 2026; the date picker updates itself when newer months appear).</li>
         <li id="m-current"></li>
       </ul>
       <h3>Definitions &amp; caveats</h3>
@@ -415,14 +415,15 @@
 
 <footer>
   <div class="wrap">
-    Built from NYC Open Data · NYPD Calls for Service, datasets n2zq-pubd (2025 on) and d6zx-ckhd (2018–2024) · Map tiles © OpenStreetMap contributors © CARTO. No outcome or arrest data is available in this source. · <span class="mono" id="buildstamp">build 9</span>
+    Built from NYC Open Data · NYPD Calls for Service, datasets n2zq-pubd (2026 on) and d6zx-ckhd (2018–2025) · Map tiles © OpenStreetMap contributors © CARTO. No outcome or arrest data is available in this source. · <span class="mono" id="buildstamp">build 9</span>
     <p class="byline" style="font-size:.78rem;opacity:.75;margin-top:.9rem">Built by Josh Greenman.</p>
   </div>
 </footer>
 
 <script>
 /* ---- diagnostics: surface any script error visibly; ?debug=1 shows a self-test panel ---- */
-const BUILD='15 · 2026-09-26';
+const BUILD='16 · 2026-12-03';
+let YTD_START='2026-01-01'; // first day the Year-to-Date file covers; refreshed on load
 window.addEventListener('error',function(ev){
   var s=document.getElementById('status');
   if(s){s.className='show err';s.textContent='⚠ Page error: '+(ev.message||'unknown')+' (line '+(ev.lineno||'?')+'). Screenshot this message and report it.';}
@@ -432,6 +433,7 @@ window.addEventListener('DOMContentLoaded',function(){
   fetch('https://data.cityofnewyork.us/resource/n2zq-pubd.json?$select=max(incident_date)%20as%20m')
     .then(function(r){return r.json();})
     .then(function(j){var m=j&&j[0]&&j[0].m?j[0].m.slice(0,10):null;var di=document.getElementById('date');
+      if(m)YTD_START=m.slice(0,4)+'-01-01';
       if(m&&m>di.max){di.max=m;var n=document.getElementById('cbnote');
         if(n)n.textContent='Data available from Jan 1, 2018, through '+new Date(m+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.';}})
     .catch(function(){});
@@ -529,13 +531,20 @@ async function load(auto){
   document.getElementById('stats').style.display='none';
   setStatus('load',`<span class="spin"></span>Querying NYC Open Data — ${ordinal(+code)} Precinct, ${date}…`);
   const where=`nypd_pct_cd='${code}' AND incident_date='${date}T00:00:00'`;
-  const ds=date<'2025-01-01'?'d6zx-ckhd':'n2zq-pubd';
-  const url=`https://data.cityofnewyork.us/resource/${ds}.json?$where=${encodeURIComponent(where)}&$limit=20000&$order=incident_time`;
+  // The city rolls each finished year from Year-to-Date into Historic. Route by the
+  // year the YTD file currently starts, and if the first file has nothing, try the other.
+  const first=date<YTD_START?'d6zx-ckhd':'n2zq-pubd', second=first==='n2zq-pubd'?'d6zx-ckhd':'n2zq-pubd';
+  const urlFor=ds=>`https://data.cityofnewyork.us/resource/${ds}.json?$where=${encodeURIComponent(where)}&$limit=20000&$order=incident_time`;
   const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),15000);
   try{
-    const res=await fetch(url,{signal:ctrl.signal});
+    let res=await fetch(urlFor(first),{signal:ctrl.signal});
     if(!res.ok) throw new Error('HTTP '+res.status);
-    const raw=await res.json();
+    let raw=await res.json();
+    if(!raw.length){
+      res=await fetch(urlFor(second),{signal:ctrl.signal});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      raw=await res.json();
+    }
     calls=raw.map(r=>{
       const tm=r.incident_time||'00:00:00';
       const [hh,mm,ss]=tm.split(':').map(Number);
