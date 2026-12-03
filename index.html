@@ -216,6 +216,22 @@
     .playbtn{width:48px;height:48px}
     .legend{gap:9px}.prifilter{gap:8px}
   }
+
+  /* address search */
+  .addrfield{position:relative}
+  .addrfield input{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:9px;
+    padding:10px 12px;font-size:14px;font-family:var(--sans);min-height:42px;width:260px}
+  .addrfield input::placeholder{color:var(--mut)}
+  .addrlist{position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--panel2);border:1px solid var(--line2);
+    border-radius:9px;overflow:hidden;z-index:1000;display:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .addrlist.show{display:block}
+  .addrlist div{padding:9px 12px;font-size:13.5px;cursor:pointer;border-bottom:1px solid var(--line)}
+  .addrlist div:last-child{border-bottom:none}
+  .addrlist div small{display:block;color:var(--mut);font-family:var(--mono);font-size:11px}
+  .addrlist div.on,.addrlist div:hover{background:var(--line2)}
+  .addrnote{color:var(--ink)}
+  .addrnote:empty{display:none}
+  @media(max-width:760px){.addrfield input{width:100%}}
 </style>
 </head>
 <body>
@@ -235,6 +251,11 @@
 <div class="controlbar">
   <div class="wrap">
     <div class="cbrow">
+      <div class="field addrfield">
+        <label for="addr">Find by address</label>
+        <input type="text" id="addr" placeholder="Street address, e.g. 120 Broadway" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrlist">
+        <div class="addrlist" id="addrlist" role="listbox"></div>
+      </div>
       <div class="field">
         <label for="pct">Precinct</label>
         <select id="pct"></select>
@@ -246,6 +267,7 @@
       <button class="loadbtn" id="load">Load the day</button>
       <button class="randbtn" id="rand" title="Jump to a random precinct and day">🎲 Surprise me</button>
     </div>
+    <div class="cbnote addrnote" id="addrnote" aria-live="polite"></div>
     <div class="cbnote" id="cbnote">Data available from Jan. 1, 2018, through Sept. 30, 2026. Source: NYPD Calls for Service (Historic and Year-to-Date), NYC Open Data.</div>
   </div>
 </div>
@@ -388,7 +410,8 @@
         <li><b>Data:</b> NYPD Calls for Service, NYC Open Data — the police department's own computer-aided dispatch (CAD) log. Days from 2026 on come from the Year-to-Date dataset <span class="mono">n2zq-pubd</span>; days from 2018 through 2025 come from the Historic dataset <span class="mono">d6zx-ckhd</span>, which has the same fields. Queried live in your browser for the precinct and date you choose.</li>
         <li><b>Coverage:</b> January 1, 2018, through the latest month the city has published (Sept. 30, 2026, as of December 2026; the date picker updates itself when newer months appear).</li>
         <li id="m-current"></li>
-      </ul>
+      <li><b>Address search:</b> suggestions come from the NYC Department of City Planning’s <a href="https://geosearch.planninglabs.nyc/">Geosearch</a> service, which covers street addresses (not landmark names). The chosen address is placed in a precinct using the city’s official precinct boundaries (<span class="mono">y76i-bdw7</span>).</li>
+        </ul>
       <h3>Definitions &amp; caveats</h3>
       <ul>
         <li><b>“Response time”</b> measures job-created to first-unit-arrived, and is reported only for <b>dispatched calls</b> — jobs where a unit travelled to the scene (arrival logged more than 12 seconds after creation). It excludes the time a 911 caller spends on the line before a call-taker creates the job, so true door-to-door response is somewhat longer.</li>
@@ -422,7 +445,7 @@
 
 <script>
 /* ---- diagnostics: surface any script error visibly; ?debug=1 shows a self-test panel ---- */
-const BUILD='17 · 2026-12-03';
+const BUILD='17a · 2026-12-03';
 let YTD_START='2026-01-01'; // first day the Year-to-Date file covers; refreshed on load
 window.addEventListener('error',function(ev){
   var s=document.getElementById('status');
@@ -939,6 +962,69 @@ window.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement
 
 /* initial load */
 load(true);
+</script>
+<script>
+/* Address search: NYC Geosearch (Department of City Planning) suggests addresses as you type;
+   the chosen point is matched to a precinct with the city's precinct boundaries (y76i-bdw7). */
+(function(){
+  const inp=document.getElementById('addr'), list=document.getElementById('addrlist'), note=document.getElementById('addrnote');
+  if(!inp) return;
+  let items=[], sel=-1, timer=null, seq=0, pin=null;
+  const tc=s=>s.toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g,(m,n,x)=>n+x.toLowerCase());
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function close(){list.classList.remove('show');inp.setAttribute('aria-expanded','false');sel=-1;}
+  function draw(){
+    if(!items.length){close();return;}
+    list.innerHTML=items.map((f,i)=>{const p=f.properties;
+      return `<div role="option" data-i="${i}" class="${i===sel?'on':''}">${esc(tc(p.name||p.label))}<small>${esc([p.neighbourhood,p.borough,p.postalcode].filter(Boolean).join(' · '))}</small></div>`;}).join('');
+    list.classList.add('show');inp.setAttribute('aria-expanded','true');
+  }
+  async function suggest(q){
+    const my=++seq;
+    try{
+      const r=await fetch('https://geosearch.planninglabs.nyc/v2/autocomplete?text='+encodeURIComponent(q));
+      const j=await r.json(); if(my!==seq) return;
+      const seen=new Map();(j.features||[]).forEach(f=>{const k=f.geometry.coordinates.map(v=>v.toFixed(5)).join(',');const o=seen.get(k);const nm=(f.properties.name||'');if(!o||(/B'WAY/i.test(o.properties.name||'')&&!/B'WAY/i.test(nm)))seen.set(k,f);});
+      items=[...seen.values()].slice(0,6); sel=-1; draw();
+      if(!items.length){note.textContent='No New York City address matches “'+q+'”. Try a house number and street.';}
+      else note.textContent='';
+    }catch(e){ if(my===seq){items=[];close();note.textContent='The address search could not reach the city’s address service. Pick a precinct from the list instead.';} }
+  }
+  async function choose(f){
+    close();
+    const p=f.properties, [lon,lat]=f.geometry.coordinates, nice=tc(p.name||p.label)+(p.borough?', '+p.borough:'');
+    inp.value=nice; note.textContent='Finding the precinct for '+nice+'…';
+    try{
+      const w=`intersects(the_geom,'POINT (${lon} ${lat})')`;
+      const r=await fetch('https://data.cityofnewyork.us/resource/y76i-bdw7.json?$select=precinct&$where='+encodeURIComponent(w));
+      const j=await r.json(); const code=j&&j[0]&&j[0].precinct;
+      if(!code||![...pctSel.options].some(o=>o.value===String(+code))){note.textContent=nice+' is not inside any precinct boundary in the city’s file.';return;}
+      pctSel.value=String(+code);
+      const label=pctSel.options[pctSel.selectedIndex].textContent.split(' — ').slice(1).join(' — ').replace(/\s*\(.*\)\s*$/,'');
+      note.innerHTML=esc(nice)+' is in the <b>'+ordinal(+code)+' Precinct</b>'+(label?' ('+esc(label)+')':'')+'. Loading the day…';
+      await load(false);
+      note.innerHTML=esc(nice)+' is in the <b>'+ordinal(+code)+' Precinct</b>'+(label?' ('+esc(label)+')':'')+'.'+(String(+code)==='116'&&/fire/i.test(document.title)?' The EMS data files most medical runs here under the 105th Precinct; see the note in the methodology.':'');
+      if(typeof map!=='undefined'&&window.L){
+        if(pin) map.removeLayer(pin);
+        pin=L.marker([lat,lon],{zIndexOffset:2000,title:nice}).addTo(map).bindTooltip(nice,{direction:'top'});
+      }
+    }catch(e){note.textContent='Could not look up the precinct for that address ('+e.message+'). Pick a precinct from the list instead.';}
+  }
+  inp.addEventListener('input',()=>{
+    clearTimeout(timer); const q=inp.value.trim();
+    if(q.length<3){items=[];close();note.textContent='';return;}
+    timer=setTimeout(()=>suggest(q),220);
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'&&items.length){e.preventDefault();sel=(sel+1)%items.length;draw();}
+    else if(e.key==='ArrowUp'&&items.length){e.preventDefault();sel=(sel-1+items.length)%items.length;draw();}
+    else if(e.key==='Enter'){e.preventDefault(); if(items.length) choose(items[sel<0?0:sel]);}
+    else if(e.key==='Escape'){close();}
+  });
+  list.addEventListener('mousedown',e=>{const d=e.target.closest('[data-i]'); if(d){e.preventDefault();choose(items[+d.dataset.i]);}});
+  inp.addEventListener('blur',()=>setTimeout(close,150));
+  pctSel.addEventListener('change',()=>{ if(pin&&typeof map!=='undefined'){map.removeLayer(pin);pin=null;} note.textContent=''; inp.value=''; });
+})();
 </script>
 </body>
 </html>
